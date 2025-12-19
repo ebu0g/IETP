@@ -1,10 +1,11 @@
 import express  from "express";
 import { authMiddleware } from "../middleware/authMiddleware.js";
+import { getAllRewards, redeemReward } from "../controllers/rewardController.js";
 
 const router = express.Router()
-
-router.get("/",authMiddleware,(req,res)=>{res.status(200).json({message:"get rewards"})})
-router.post("/redeem",(req,res)=>{res.status(200).json({message:"Redeem points for rewards"})})
+router.use(authMiddleware)
+router.get("/",getAllRewards)
+router.post("/redeem",redeemReward)
 
 
 export default router
