@@ -1,9 +1,10 @@
 import express from "express"
+import { login, logout, register } from "../controllers/authController.js"
 
 const router = express.Router()
 
-router.post("/signup",(req,res)=>{res.status(200).json({message:"signup"})})
-router.post("/login",(req,res)=>{res.status(200).json({message:"login"})})
-router.post("/logout",(req,res)=>{res.status(200).json({message:"logout"})})
+router.post("/signup",register)
+router.post("/login",login)
+router.post("/logout",logout)
 
 export default router

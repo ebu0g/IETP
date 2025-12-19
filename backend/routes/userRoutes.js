@@ -1,11 +1,10 @@
 import express from "express";
+import { getMe, getPointsAndHistory } from "../controllers/userController.js";
+import { authMiddleware } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
-router.get("/users/me", (req, res) => {
-	res.status(200).json({ message: "get current user info" });
-});
-router.get("/points", (req, res) => {
-	res.status(200).json({ message: "get user points" });
-});
+router.get("/users/me",authMiddleware, getMe);
+
+router.get("/points",authMiddleware, getPointsAndHistory);
 
 export default router;

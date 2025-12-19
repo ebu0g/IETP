@@ -12,3 +12,47 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+
+model User {
+  id             String           @id @default(uuid())
+  fullName       String
+  email          String        @unique
+  password       String
+  fydaFanNumber  String?       @unique
+  points         Int           @default(0)
+  transactions   Transaction[]
+  createdAt      DateTime      @default(now())
+}
+
+
+model Reward {
+  id          String           @id @default(uuid())
+  title       String        // e.g., "Free Coffee"
+  description String
+  pointCost   Int           // Cost for /rewards/redeem
+  stock       Int           @default(0)
+  
+  // Relations
+  transactions Transaction[] // Tracks which users redeemed this
+}
+
+model Transaction {
+  id            String      @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  
+  // Optional: Only present if the type is 'REDEMPTION'
+  rewardId      String?     
+  reward        Reward?  @relation(fields: [rewardId], references: [id])
+
+  type          TransactionType
+  amount        Int      // Positive for recycling, negative for rewards
+  description   String?  // e.g., "Recycled 5 plastic bottles"
+  createdAt     DateTime @default(now())
+}
+
+enum TransactionType {
+  DEPOSIT    // For recycling (earning points)
+  REDEMPTION // For rewards (spending points)
+}
