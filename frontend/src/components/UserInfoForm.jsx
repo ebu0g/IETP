@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import API from "../services/api";
 
 export default function UserInfoForm({
   showChangePassword,
@@ -9,11 +10,55 @@ export default function UserInfoForm({
   setNewPassword,
   handlePasswordChange,
 }) {
-  const [name, setName] = React.useState("John Doe");
-  const [email, setEmail] = React.useState("john@example.com");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [fanNumber, setFanNumber] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSave = () => {
-    alert("User information updated successfully!");
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const res = await API.get("/users/me");
+        if (res.data.status === "success") {
+          const user = res.data.data;
+          setName(user.fullName);
+          setEmail(user.email);
+          setFanNumber(user.fydaFanNumber || "");
+        }
+      } catch (err) {
+        console.error("Failed to fetch user:", err);
+        alert("Failed to fetch user info. Please login again.");
+      }
+    };
+    fetchUser();
+  }, []);
+
+
+  const handleSave = async () => {
+    if (!name.trim() || !email.trim()) {
+      return alert("Name and Email are required.");
+    }
+
+    setLoading(true);
+    try {
+      const res = await API.put("/users/me", {
+        fullName: name,
+        email: email,
+        fydaFanNumber: fanNumber,
+      });
+
+      if (res.data.status === "success") {
+        alert("User information updated successfully!");
+      }
+    } catch (err) {
+      console.error("Failed to update user:", err);
+      alert(
+        "Failed to update user: " +
+          (err.response?.data?.message || "Server error")
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -32,6 +77,13 @@ export default function UserInfoForm({
         className="w-full border rounded-md p-2 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
+      />
+
+      <label className="block text-sm mb-1">Fan Number</label>
+      <input
+        className="w-full border rounded-md p-2 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        value={fanNumber}
+        onChange={(e) => setFanNumber(e.target.value)}
       />
 
       {/* Change Password Section */}
@@ -82,9 +134,12 @@ export default function UserInfoForm({
       {/* Save User Info Changes */}
       <button
         onClick={handleSave}
-        className="mt-6 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition w-full"
+        disabled={loading}
+        className={`mt-6 px-4 py-2 w-full rounded-md text-white ${
+          loading ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700"
+        } transition`}
       >
-        Save Changes
+        {loading ? "Saving..." : "Save Changes"}
       </button>
     </div>
   );

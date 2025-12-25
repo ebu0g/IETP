@@ -1,20 +1,30 @@
+import { useEffect, useState } from "react";
+import API from "../services/api"; // your Axios instance
+
 export default function TransactionList() {
-  const transactions = [
-    {
-      id: 1,
-      date: "2025-01-10",
-      type: "Recycle",
-      description: "Plastic Bottle",
-      points: +10,
-    },
-    {
-      id: 2,
-      date: "2025-01-12",
-      type: "Redeem",
-      description: "Free Coffee",
-      points: -50,
-    },
-  ];
+  const [transactions, setTransactions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchTransactions = async () => {
+      try {
+        const res = await API.get("/transactions"); // call backend
+        setTransactions(res.data.data || []); // adjust according to your backend response
+      } catch (err) {
+        console.error("Failed to fetch transactions:", err);
+        setError("Failed to load transactions");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTransactions();
+  }, []);
+
+  if (loading) return <p className="text-center">Loading transactions...</p>;
+  if (error) return <p className="text-center text-red-600">{error}</p>;
+  if (!transactions.length) return <p className="text-center">No transactions yet.</p>;
 
   return (
     <div className="bg-white rounded-lg shadow p-4 overflow-x-auto">
@@ -30,9 +40,9 @@ export default function TransactionList() {
         <tbody>
           {transactions.map((tx) => (
             <tr key={tx.id} className="text-center even:bg-gray-50">
-              <td className="py-2 px-4">{tx.date}</td>
+              <td className="py-2 px-4">{new Date(tx.createdAt).toLocaleDateString()}</td>
               <td className="py-2 px-4">{tx.type}</td>
-              <td className="py-2 px-4">{tx.description}</td>
+              <td className="py-2 px-4">{tx.description || tx.reward?.title || "-"}</td>
               <td
                 className={`py-2 px-4 font-bold ${
                   tx.points > 0 ? "text-green-600" : "text-red-600"

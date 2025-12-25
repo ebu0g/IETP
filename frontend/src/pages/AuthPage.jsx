@@ -1,20 +1,26 @@
 import { useNavigate } from "react-router-dom";
+import API from "../services/api";
 import SignInForm from "../components/SignInForm";
 
 export default function AuthPage() {
   const navigate = useNavigate();
 
-  const handleSignIn = ({ email, password }) => {
+  const handleSignIn = async ({ email, password }) => {
     if (!email || !password) {
       alert("Please enter email and password");
       return;
     }
-
-    // Fake authentication
-    localStorage.setItem("token", "fake-jwt-token");
-
-    // Redirect after login
+    try {
+      const res = await API.post("/auth/login", {email, password});
+      //authentication
+    localStorage.setItem("token", res.data.token);
+     // Redirect after login
     navigate("/dashboard");
+    } catch (err) {
+  const backendError =
+    err.response?.data?.error || err.response?.data?.message || "Unknown error";
+  alert("Login failed: " + backendError);
+}
   };
 
   return (

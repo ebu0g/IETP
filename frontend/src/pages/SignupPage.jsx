@@ -1,13 +1,13 @@
 import { useNavigate, Link } from "react-router-dom";
-import { api } from "../api";
+import API from "../services/api";
 import SignUpForm from "../components/SignUpForm";
 
 export default function SignupPage() {
   const navigate = useNavigate();
 
-  const handleSignUp = async ({ name, email, password }) => {
+  const handleSignUp = async ({ fullName, email, password, fydaFanNumber }) => {
     try {
-      const res = await api.post("/auth/signup", { name, email, password });
+      const res = await API.post("/auth/signup", { fullName, email, password, fydaFanNumber});
 
       alert("Account created successfully!");
 

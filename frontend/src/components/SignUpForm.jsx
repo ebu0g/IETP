@@ -1,13 +1,14 @@
 import { useState } from "react";
 
 export default function SignUpForm({ onSignUp }) {
-  const [name, setName] = useState("");
+  const [fullName, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [fydaFanNumber, setFydaFanNumber] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSignUp({ name, email, password });
+    onSignUp({ fullName, email, password, fydaFanNumber });
   };
 
   return (
@@ -15,7 +16,7 @@ export default function SignUpForm({ onSignUp }) {
       <input
         type="text"
         placeholder="Full Name"
-        value={name}
+        value={fullName}
         onChange={(e) => setName(e.target.value)}
         className="w-full px-4 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
         required
@@ -26,6 +27,15 @@ export default function SignUpForm({ onSignUp }) {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         className="w-full px-4 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        required
+      />
+        <input
+        type="text"
+        fullName="fydaFanNumber"
+        placeholder="Fyda Fan Number"
+        value={fydaFanNumber}
+        onChange={(e) => setFydaFanNumber(e.target.value)}
+        className="w-full p-2 border rounded"
         required
       />
       <input

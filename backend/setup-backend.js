@@ -6,7 +6,6 @@ const path = require("path");
 const baseDir = process.cwd();
 
 const structure = {
-  "package.json": "",
   "server.js": "",
   ".env": "",
   config: { "db.js": "" },

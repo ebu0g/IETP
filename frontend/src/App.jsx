@@ -2,12 +2,12 @@ import { BrowserRouter, Routes, Route, useLocation, Link, useNavigate } from "re
 import Dashboard from "./pages/Dashboard";
 import RewardsPage from "./pages/RewardsPage";
 import TransactionsPage from "./pages/TransactionsPage";
-import RVMMapPage from "./pages/RVMMapPage";
 import ProfilePage from "./pages/ProfilePage";
 import AuthPage from "./pages/AuthPage";
 import SignupPage from "./pages/SignupPage";
 import MainPage from "./pages/MainPage";
-import logo from "./assets/logo.jpg"; // Add your logo path
+import logo from "./assets/logo.jpg"; 
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function AppWrapper() {
   const location = useLocation();
@@ -34,7 +34,6 @@ function AppWrapper() {
       <Link to="/dashboard" className="hover:underline">Dashboard</Link>
       <Link to="/rewards" className="hover:underline">Rewards</Link>
       <Link to="/transactions" className="hover:underline">Transactions</Link>
-      <Link to="/rvm-map" className="hover:underline">RVM Map</Link>
       <Link to="/profile" className="hover:underline">Profile</Link>
     </div>
 
@@ -61,11 +60,42 @@ function AppWrapper() {
     <Route path="/login" element={<AuthPage />} />
     <Route path="/signup" element={<SignupPage />} />
     {/* Protected Pages */}
-    <Route path="/dashboard" element={isAuthenticated ? <Dashboard /> : <AuthPage />} />
-    <Route path="/rewards" element={isAuthenticated ? <RewardsPage /> : <AuthPage />} />
-    <Route path="/transactions" element={isAuthenticated ? <TransactionsPage /> : <AuthPage />} />
-    <Route path="/rvm-map" element={isAuthenticated ? <RVMMapPage /> : <AuthPage />} />
-    <Route path="/profile" element={isAuthenticated ? <ProfilePage /> : <AuthPage />} />
+<Route
+  path="/dashboard"
+  element={
+    <ProtectedRoute>
+      <Dashboard />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/rewards"
+  element={
+    <ProtectedRoute>
+      <RewardsPage />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/transactions"
+  element={
+    <ProtectedRoute>
+      <TransactionsPage />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/profile"
+  element={
+    <ProtectedRoute>
+      <ProfilePage />
+    </ProtectedRoute>
+  }
+/>
+
   </Routes>
 </div>
 
